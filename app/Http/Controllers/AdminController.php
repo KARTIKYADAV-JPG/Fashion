@@ -81,7 +81,7 @@ class AdminController extends Controller
 
     public function showAddProduct()
     {
-        $categories = Categorie::where('status', 1)->get();
+        $categories = Categorie::where('status', true)->get();
 
         return view('add-product', compact('categories'));
     }
@@ -96,7 +96,7 @@ class AdminController extends Controller
     public function showEditProduct($id)
     {
         $product = Product::findOrFail($id);
-        $categories = Categorie::where('status', 1)->get();
+        $categories = Categorie::where('status', true)->get();
 
         return view('edit-product', compact('product', 'categories'));
     }
@@ -159,7 +159,7 @@ class AdminController extends Controller
         $category->name = $req->name;
         $category->slug = Str::slug($req->name);
         $category->description = $req->description;
-        $category->status = $req->status;
+        $category->status = (bool) $req->status;
         $category->save();
     }
 
@@ -181,7 +181,7 @@ class AdminController extends Controller
         $product->short_description = $req->short_description;
         $product->description = $req->description;
         $product->price = $req->price;
-        $product->status = $req->status;
+        $product->status = (bool) $req->status;
         $product->stock = $req->stock;
         $product->category_id = $req->category_id;
 

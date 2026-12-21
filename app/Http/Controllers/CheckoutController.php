@@ -110,7 +110,7 @@ class CheckoutController extends Controller
         $total = 0;
 
         foreach ($cartItems as $item) {
-            if (! $item->product || $item->product->status != 1) {
+            if (! $item->product || ! $item->product->status) {
                 return ['error' => 'Some products are no longer available.'];
             }
 

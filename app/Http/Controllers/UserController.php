@@ -12,20 +12,20 @@ class UserController extends Controller
 {
     public function home()
     {
-        $categories = Categorie::where('status', 1)->latest()->get();
-        $products = Product::where('status', 1)->latest()->take(8)->get();
+        $categories = Categorie::where('status', true)->latest()->get();
+        $products = Product::where('status', true)->latest()->take(8)->get();
 
         return view('dashboard', compact('categories', 'products'));
     }
 
     public function allCollection(Request $req)
     {
-        $categories = Categorie::where('status', 1)->latest()->get();
+        $categories = Categorie::where('status', true)->latest()->get();
         $selectedCategories = array_filter((array) $req->input('category_id', []));
         $minPrice = $req->input('min_price');
         $maxPrice = $req->input('max_price');
 
-        $query = Product::where('status', 1)
+        $query = Product::where('status', true)
             ->when($req->filled('search'), fn ($q) => $q->where('name', 'like', "%{$req->search}%"))
             ->when($selectedCategories, fn ($q) => $q->whereIn('category_id', $selectedCategories))
             ->when($minPrice !== null && $minPrice !== '', fn ($q) => $q->whereRaw('CAST(price AS DECIMAL(10,2)) >= ?', [(float) $minPrice]))
@@ -52,9 +52,9 @@ class UserController extends Controller
 
     public function productDetail($id)
     {
-        $product = Product::where('status', 1)->findOrFail($id);
+        $product = Product::where('status', true)->findOrFail($id);
 
-        $relatedProducts = Product::where('status', 1)
+        $relatedProducts = Product::where('status', true)
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->latest()
@@ -68,7 +68,7 @@ class UserController extends Controller
     {
         $req->validate(['quantity' => 'required|integer|min:1']);
 
-        $product = Product::where('status', 1)->findOrFail($id);
+        $product = Product::where('status', true)->findOrFail($id);
         $quantity = (int) $req->quantity;
 
         if ($product->stock < $quantity) {
