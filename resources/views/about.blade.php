@@ -327,7 +327,7 @@
                 <h5 class="font-semibold uppercase tracking-[0.15em] text-sm">Shop</h5>
                 <div class="mt-5 space-y-3 text-sm text-white/60">
                     <a href="{{ url('collection') }}" class="block hover:text-white">All Collection</a>
-                    <a href="{{ url('categories') }}" class="block hover:text-white">Categories</a>
+                    <a href="{{ url('collection') }}" class="block hover:text-white">Categories</a>
                     <a href="{{ url('cart') }}" class="block hover:text-white">Cart</a>
                 </div>
             </div>

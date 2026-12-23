@@ -13,6 +13,7 @@ Route::get('collection', [UserController::class, 'allCollection']);
 Route::get('product/{id}', [UserController::class, 'productDetail']);
 Route::view('about', 'about');
 Route::view('contact', 'contact');
+Route::post('contact', [UserController::class, 'submitContact']);
 
 // Guest authentication routes
 Route::middleware('guest')->group(function () {

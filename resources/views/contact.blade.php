@@ -166,7 +166,19 @@
                 Get In Touch
             </h2>
 
-            <form action="#" method="post" class="mt-9 space-y-6">
+            @if(session('success'))
+                <div class="mt-6 bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-4 text-sm">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="mt-6 bg-red-50 border border-red-200 text-red-700 px-5 py-4 text-sm">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
+            <form action="{{ url('contact') }}" method="post" class="mt-9 space-y-6">
                 @csrf
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -402,7 +414,7 @@
                 <h5 class="font-semibold uppercase tracking-[0.15em] text-sm">Shop</h5>
                 <div class="mt-5 space-y-3 text-sm text-white/60">
                     <a href="{{ url('collection') }}" class="block hover:text-white">All Collection</a>
-                    <a href="{{ url('categories') }}" class="block hover:text-white">Categories</a>
+                    <a href="{{ url('collection') }}" class="block hover:text-white">Categories</a>
                     <a href="{{ url('cart') }}" class="block hover:text-white">Cart</a>
                 </div>
             </div>

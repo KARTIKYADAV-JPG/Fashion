@@ -524,9 +524,10 @@
                 </p>
             </div>
 
-            <form class="flex flex-col sm:flex-row gap-3 w-full">
+            <form onsubmit="event.preventDefault(); this.reset(); alert('Thank you for subscribing to Vestro updates!');" class="flex flex-col sm:flex-row gap-3 w-full">
                 <input 
                     type="email" 
+                    required
                     placeholder="Enter your email"
                     class="flex-1 bg-white/10 border border-white/10 px-5 py-4 outline-none text-white placeholder:text-white/40"
                 >
@@ -553,7 +554,7 @@
                 <div class="mt-5 space-y-3 text-sm text-white/60">
                     <a href="{{ url('collection') }}" class="block hover:text-white">All Collection</a>
                     <a href="{{ url('about') }}" class="block hover:text-white">About Us</a>
-                    <a href="{{ url('cotact') }}" class="block hover:text-white">Contact Us</a>
+                    <a href="{{ url('contact') }}" class="block hover:text-white">Contact Us</a>
                 </div>
             </div>
 

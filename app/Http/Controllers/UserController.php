@@ -26,7 +26,7 @@ class UserController extends Controller
         $maxPrice = $req->input('max_price');
 
         $query = Product::where('status', true)
-            ->when($req->filled('search'), fn ($q) => $q->where('name', 'like', "%{$req->search}%"))
+            ->when($req->filled('search'), fn ($q) => $q->whereRaw('LOWER(name) LIKE ?', ['%'.strtolower($req->search).'%']))
             ->when($selectedCategories, fn ($q) => $q->whereIn('category_id', $selectedCategories))
             ->when($minPrice !== null && $minPrice !== '', fn ($q) => $q->whereRaw('CAST(price AS DECIMAL(10,2)) >= ?', [(float) $minPrice]))
             ->when($maxPrice !== null && $maxPrice !== '', fn ($q) => $q->whereRaw('CAST(price AS DECIMAL(10,2)) <= ?', [(float) $maxPrice]));
@@ -113,6 +113,10 @@ class UserController extends Controller
             ->where('user_id', Auth::id())
             ->findOrFail($id);
 
+        if (! $cart->product || ! $cart->product->status) {
+            return back()->with('error', 'This product is no longer available.');
+        }
+
         if ($req->quantity > $cart->product->stock) {
             return back()->with('error', "Only {$cart->product->stock} items available in stock.");
         }
@@ -127,5 +131,18 @@ class UserController extends Controller
         Cart::where('user_id', Auth::id())->findOrFail($id)->delete();
 
         return back()->with('success', 'Product removed from cart.');
+    }
+
+    public function submitContact(Request $req)
+    {
+        $req->validate([
+            'name' => 'required|string|min:2|max:100',
+            'email' => 'required|email|max:150',
+            'phone' => 'nullable|string|max:20',
+            'topic' => 'nullable|string|max:100',
+            'message' => 'required|string|min:5|max:2000',
+        ]);
+
+        return back()->with('success', 'Thank you for your message! Our team will get back to you soon.');
     }
 }

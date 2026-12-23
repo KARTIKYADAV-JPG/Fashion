@@ -110,7 +110,7 @@ class AdminController extends Controller
 
     public function deleteProduct($id)
     {
-        Product::destroy($id);
+        Product::findOrFail($id)->delete();
 
         return redirect('admin/product');
     }
@@ -169,11 +169,11 @@ class AdminController extends Controller
             'name' => 'required|min:3',
             'short_description' => 'nullable|max:255',
             'description' => 'nullable',
-            'price' => 'required|numeric',
-            'stock' => 'required|integer',
-            'category_id' => 'required',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'category_id' => 'required|exists:categories,id',
             'status' => 'required',
-            'image' => ($imageRequired ? 'required' : 'nullable').'|image',
+            'image' => ($imageRequired ? 'required' : 'nullable').'|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         $product->name = $req->name;
@@ -191,7 +191,7 @@ class AdminController extends Controller
             }
 
             $image = $req->file('image');
-            $imageName = time().'.'.$image->extension();
+            $imageName = time().'_'.Str::random(6).'.'.$image->extension();
             $image->move(public_path('uploads/products'), $imageName);
             $product->image = $imageName;
         }

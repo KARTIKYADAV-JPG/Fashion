@@ -14,7 +14,7 @@ class AuthController extends Controller
         $req->validate([
             'name' => 'required|min:3',
             'email' => 'required|email|unique:users,email',
-            'phone' => 'required',
+            'phone' => 'required|string|max:20',
             'password' => 'required|min:6',
             'Cpassword' => 'required|same:password',
         ]);

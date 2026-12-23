@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -36,7 +37,7 @@ class CheckoutController extends Controller
             'city' => 'required',
             'state' => 'required',
             'pincode' => 'required|min:4|max:10',
-            'payment_method' => 'required',
+            'payment_method' => 'required|in:Cash on Delivery',
         ]);
 
         $cartItems = Cart::with('product')->where('user_id', Auth::id())->get();
@@ -65,7 +66,12 @@ class CheckoutController extends Controller
                 ]);
 
                 foreach ($cartItems as $item) {
-                    $product = $item->product;
+                    $product = Product::where('id', $item->product_id)->lockForUpdate()->firstOrFail();
+
+                    if (! $product->status || $item->quantity > $product->stock) {
+                        throw new \RuntimeException("{$product->name} does not have enough stock.");
+                    }
+
                     $price = $product->getRawOriginal('price');
 
                     OrderItem::create([
@@ -87,6 +93,8 @@ class CheckoutController extends Controller
             });
 
             return redirect("order-success/{$order->id}")->with('success', 'Order placed successfully.');
+        } catch (\RuntimeException $e) {
+            return redirect('cart')->with('error', $e->getMessage());
         } catch (\Throwable $e) {
             return redirect('checkout')->with('error', 'Something went wrong. Please try again.');
         }
